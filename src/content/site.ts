@@ -10,6 +10,7 @@ export const site = {
   productIntro:
     'OrbiCore is a student-developed battery controller that combines hardware and embedded software to manage lithium-ion batteries for small satellites in low Earth orbit. Our current prototype focuses on preventing damaging cold charging and monitoring battery conditions.',
   batteryImage: '/media/product/18650.webp',
+  batteryImageCredit: '18650 lithium-ion cell, Joseluissole, CC BY-SA 4.0, via Wikimedia Commons.',
   features: [
     {
       id: 'thermal',
@@ -354,8 +355,8 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'The controller board in the engineering plan. It is intended to run the battery control logic and record measurements during bench testing.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
-    imageCredit: null,
+    image: '/media/parts/mega.webp',
+    imageCredit: 'Mega Pro Mini 3.3V, SparkFun Electronics, CC BY-SA 4.0, via SparkFun Learn.',
   },
   {
     id: 'ina219',
@@ -366,7 +367,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A current and voltage monitor. In the plan, one sensor is assigned to each test cell so charge and discharge can be logged separately.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/ina219.webp',
-    imageCredit: null,
+    imageCredit: 'Adafruit INA219 module, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'ds18b20',
@@ -377,7 +378,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A digital temperature probe. The plan places probes on the cells so charging decisions can use measured cell temperature.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/ds18b20.webp',
-    imageCredit: null,
+    imageCredit: 'DS18B20 probe, Leonardo Postay, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'tp4056',
@@ -388,7 +389,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A lithium-ion charging module. The engineering plan uses it to set the charge path for the 14500 cells during bench testing.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/tp4056.webp',
-    imageCredit: null,
+    imageCredit: 'TP4056 board, -stk, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'cell',
@@ -399,7 +400,7 @@ export const buildParts: BuildPart[] = [
     detail: 'The cell format specified for the prototype. These cells belong to the engineering test plan. The display CubeSat is not intended to hold live cells.',
     context: 'Battery hardware for the FlatSat test setup. Not used in the display model.',
     image: '/media/parts/cell.webp',
-    imageCredit: null,
+    imageCredit: '14500 cell, Raimond Spekking, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'mosfet',
@@ -410,7 +411,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A semiconductor switch. In the plan it controls current paths on the MOSFET board without a mechanical contact.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/mosfet.webp',
-    imageCredit: null,
+    imageCredit: 'IRF630 MOSFET, Evan-Amos, public domain.',
   },
   {
     id: 'relay',
@@ -421,7 +422,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A 5 V relay module used to change which circuit is connected to a cell during the simulated sunlight and eclipse portions of the bench cycle.',
     context: 'Working electronics for the FlatSat test setup. The display CAD may show simplified blocks.',
     image: '/media/parts/relay.webp',
-    imageCredit: null,
+    imageCredit: '5 V relay module, Suyash Dwivedi, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'sd-module',
@@ -432,7 +433,7 @@ export const buildParts: BuildPart[] = [
     detail: 'The logging interface in the plan. Measurements are written for later review. No experimental dataset is published on this site.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/sd-module.webp',
-    imageCredit: null,
+    imageCredit: 'MicroSD breakout board, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'resistor-load',
@@ -454,7 +455,7 @@ export const buildParts: BuildPart[] = [
     detail: 'An inline fuse holder with a 2 A fuse, included so a fault current can open the circuit.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/fuse.webp',
-    imageCredit: null,
+    imageCredit: 'Inline fuse holder, Tom Blaha, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'perfboard',
@@ -464,8 +465,8 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'A perforated board for soldered circuits. The MOSFET board in the plan is built on a small perfboard.',
     context: 'Assembly hardware for the working electronics.',
-    image: null,
-    imageCredit: null,
+    image: '/media/parts/perfboard.webp',
+    imageCredit: 'Empty perfboard, Klaus-Günter Leiss, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'terminals',
@@ -476,7 +477,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Screw terminals for attaching wires to the MOSFET board.',
     context: 'Assembly hardware for the working electronics.',
     image: '/media/parts/terminals.webp',
-    imageCredit: null,
+    imageCredit: 'Two-pin screw terminals, SparkFun Electronics, CC BY 2.0, via Wikimedia Commons.',
   },
   {
     id: 'resistors',
@@ -487,7 +488,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Fixed resistors used in the control circuits. The 5.1 kΩ value is associated with the TP4056 charge-current setting in the engineering plan.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/resistors.webp',
-    imageCredit: null,
+    imageCredit: 'Axial resistors, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'usb',
@@ -498,7 +499,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A bench supply for the test setup. It is laboratory power, not a spacecraft power system.',
     context: 'Bench test equipment.',
     image: '/media/parts/usb.webp',
-    imageCredit: null,
+    imageCredit: '5 V USB supply, Hans Haase, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'sd-card',
@@ -509,7 +510,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Removable storage for logged measurements from the bench test.',
     context: 'Working electronics for the FlatSat test setup.',
     image: '/media/parts/sd-card.webp',
-    imageCredit: null,
+    imageCredit: 'MicroSD card, Afrank99, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'heater',
@@ -520,7 +521,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A thin polyimide heater. In the test plan it warms the OrbiCore-controlled cell before charging when the cell is below the permitted charging temperature.',
     context: 'Thermal hardware for the FlatSat test setup.',
     image: '/media/parts/heater.webp',
-    imageCredit: null,
+    imageCredit: 'Polyimide film heater, Rick Pollack / MakerGear, CC BY 2.0, via Flickr.',
   },
   {
     id: 'thermostat',
@@ -542,7 +543,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Polyimide tape used to hold temperature probes against the cells.',
     context: 'Assembly supply for the test setup.',
     image: '/media/parts/kapton.webp',
-    imageCredit: null,
+    imageCredit: 'Kapton tape, Dsimic, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'foam',
@@ -553,7 +554,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Foam insulation specified at 3 mm. The materials plan uses it as a liner around a cell bay.',
     context: 'Thermal hardware. The display enclosure and the test setup are separate builds.',
     image: '/media/parts/foam.webp',
-    imageCredit: null,
+    imageCredit: 'Craft foam sheets, Zinnmann, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'heat-wall',
@@ -564,7 +565,7 @@ export const buildParts: BuildPart[] = [
     detail: 'An aluminum sheet, specified at about 1.6 mm, used as a heat wall for the load resistors.',
     context: 'Thermal hardware for the bench and display construction.',
     image: '/media/parts/heat-wall.webp',
-    imageCredit: null,
+    imageCredit: 'Aluminum sheet, Martina Grosty, CC BY 3.0, via Wikimedia Commons.',
   },
   {
     id: 'heat-shield',
@@ -575,7 +576,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A thinner aluminum sheet, specified at about 1 mm, used as a heat shield and to strap the resistors.',
     context: 'Thermal hardware for the bench and display construction.',
     image: '/media/parts/heat-shield.webp',
-    imageCredit: null,
+    imageCredit: 'Aluminum sheet, Martina Grosty, CC BY 3.0, via Wikimedia Commons.',
   },
   {
     id: 'paste',
@@ -586,7 +587,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Thermal paste applied under the load resistors to improve contact with the heat wall.',
     context: 'Thermal assembly supply.',
     image: '/media/parts/paste.webp',
-    imageCredit: null,
+    imageCredit: 'Thermal paste, Suyash Dwivedi, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'pla',
@@ -596,8 +597,8 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'White PLA used to print the display enclosure. The printed model shows packaging. It is not the FlatSat test board and it is not flight hardware.',
     context: 'Display construction.',
-    image: null,
-    imageCredit: null,
+    image: '/media/parts/pla.webp',
+    imageCredit: 'Display enclosure CAD render, OrbiCore project asset.',
   },
   {
     id: 'drawers',
@@ -608,7 +609,7 @@ export const buildParts: BuildPart[] = [
     detail: 'The four printed drawers in the display concept: Cells, Charge + Sense, Switches, and Brain.',
     context: 'Display construction.',
     image: '/media/parts/drawers.webp',
-    imageCredit: null,
+    imageCredit: 'Modular drawers CAD render, OrbiCore project asset.',
   },
   {
     id: 'holders',
@@ -619,7 +620,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Holders that keep cells in place. Live cells belong to the test plan, not the display model.',
     context: 'Used with the engineering test hardware.',
     image: '/media/parts/holders.webp',
-    imageCredit: null,
+    imageCredit: 'Battery holder, Nevit Dilmen, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'breadboard',
@@ -630,7 +631,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A solderless board for early circuit checks before the soldered assembly.',
     context: 'Development hardware.',
     image: '/media/parts/breadboard.webp',
-    imageCredit: null,
+    imageCredit: 'Breadboard, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'jumpers',
@@ -641,7 +642,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Short wires used during breadboard development.',
     context: 'Development hardware.',
     image: '/media/parts/jumpers.webp',
-    imageCredit: null,
+    imageCredit: 'Jumper wires, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'wire',
@@ -652,7 +653,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Heavier 22 AWG wire for power paths and thinner 26 AWG wire for signals.',
     context: 'Assembly supply.',
     image: '/media/parts/wire.webp',
-    imageCredit: null,
+    imageCredit: 'Hookup wire, Frank Murmann, CC BY-SA 4.0, via Wikimedia Commons.',
   },
   {
     id: 'levers',
@@ -663,7 +664,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Lever connectors used to join circuit wires without soldering every junction.',
     context: 'Assembly hardware. Workshop photographs show lever connectors on the bench.',
     image: '/media/parts/levers.webp',
-    imageCredit: null,
+    imageCredit: 'WAGO 221 lever connectors, Dmitry G, CC BY-SA 3.0, via Wikimedia Commons.',
   },
   {
     id: 'heatshrink',
@@ -674,7 +675,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Tubing that covers soldered or joined wire ends after assembly.',
     context: 'Assembly supply.',
     image: '/media/parts/heatshrink.webp',
-    imageCredit: null,
+    imageCredit: 'Heat-shrink tubing, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'screws',
@@ -685,7 +686,7 @@ export const buildParts: BuildPart[] = [
     detail: 'M3 fasteners for the printed display structure.',
     context: 'Display construction.',
     image: '/media/parts/screws.webp',
-    imageCredit: null,
+    imageCredit: 'M3 screw and nut, oomlout, CC BY-SA 2.0, via Wikimedia Commons.',
   },
   {
     id: 'grommet',
@@ -696,7 +697,7 @@ export const buildParts: BuildPart[] = [
     detail: 'A rubber grommet for wires that pass through a panel opening.',
     context: 'Display and assembly hardware.',
     image: '/media/parts/grommet.webp',
-    imageCredit: null,
+    imageCredit: 'Rubber grommet, Diamond Rubber Products, CC BY-SA 2.0, via Flickr.',
   },
   {
     id: 'foam-tape',
@@ -707,7 +708,7 @@ export const buildParts: BuildPart[] = [
     detail: 'Foam tape for holding lightweight parts in place during assembly.',
     context: 'Assembly supply.',
     image: '/media/parts/foam-tape.webp',
-    imageCredit: null,
+    imageCredit: 'Double-sided foam tape, 投稿者, CC BY 3.0, via Wikimedia Commons.',
   },
   {
     id: 'ties',
@@ -717,8 +718,8 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Cable ties for grouping wires.',
     context: 'Assembly supply.',
-    image: null,
-    imageCredit: null,
+    image: '/media/parts/ties.webp',
+    imageCredit: 'Cable tie, Leo Miregalitheo, CC BY-SA 4.0, via Wikimedia Commons.',
   },
 ]
 

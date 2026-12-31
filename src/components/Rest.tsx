@@ -357,8 +357,18 @@ export function Footer() {
                 NASA imagery does not imply NASA endorsement.
               </p>
               <p>
-                Component catalog photographs are cutouts prepared from freely licensed source photographs. The modular drawers image is a CAD render of the display model. Detailed source credits will be listed here as each photograph is confirmed.
+                The 18650 cell in the product section: {site.batteryImageCredit}
               </p>
+              <p>Component catalog images were prepared from the sources below and centered for the catalog.</p>
+              <ul className="credits-list">
+                {buildParts
+                  .filter((part) => part.imageCredit)
+                  .map((part) => (
+                    <li key={part.id}>
+                      {part.name}: {part.imageCredit}
+                    </li>
+                  ))}
+              </ul>
             </div>
           ) : null}
         </div>

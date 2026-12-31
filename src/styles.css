@@ -920,7 +920,9 @@ section, .hero { scroll-margin-top: calc(var(--header) + 12px); }
   flex-wrap: wrap;
 }
 .footer-mark { margin: 0; font-weight: 500; }
-.credits { color: var(--muted); font-size: 0.82rem; max-width: 68ch; }
+.credits { color: var(--muted); font-size: 0.82rem; max-width: 78ch; }
+.credits-list { margin: 6px 0 0; padding-left: 1.1rem; }
+.credits-list li { margin-bottom: 4px; }
 .credits-toggle {
   min-height: 36px;
   padding: 0 8px;
