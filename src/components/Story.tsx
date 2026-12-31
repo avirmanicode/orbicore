@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { site, storyChapters } from '../content/site'
+import { storyChapters } from '../content/site'
 import { usePrefersReducedMotion } from '../hooks/useMedia'
+import { MissionBoard } from './MissionBoard'
 
 const HIGHLIGHT = 90
 
@@ -25,7 +26,6 @@ export function Story() {
   const displayRotation = useRef(startRotation)
   const craftRef = useRef(0)
   const animFrame = useRef(0)
-  const [tab, setTab] = useState<'mission' | 'vision' | 'values'>('mission')
   const reduced = usePrefersReducedMotion()
   const reducedRef = useRef(reduced)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -111,9 +111,6 @@ export function Story() {
     [rotation],
   )
 
-  const panelText =
-    tab === 'mission' ? site.mission : tab === 'vision' ? site.vision : null
-
   return (
     <section className="section story" id="story" aria-labelledby="story-title">
       <div className="section-inner">
@@ -131,7 +128,7 @@ export function Story() {
             <h3>
               {chapter.number}. {chapter.title}
             </h3>
-            <div className="story-media">
+            <div className={`story-media media-${chapter.id}`}>
               {chapter.image ? (
                 <img src={chapter.image} alt={chapter.imageAlt} />
               ) : (
@@ -141,15 +138,6 @@ export function Story() {
               )}
             </div>
             {chapter.body ? <p className="story-copy">{chapter.body}</p> : <p className="story-copy pending">Chapter copy pending.</p>}
-            {chapter.credit ? <p className="credit">{chapter.credit}</p> : null}
-            {chapter.sourceUrl ? (
-              <p className="credit">
-                Source:{' '}
-                <a href={chapter.sourceUrl} target="_blank" rel="noreferrer">
-                  {chapter.sourceLabel}
-                </a>
-              </p>
-            ) : null}
             <div className="story-nav">
               <button type="button" onClick={() => select(index - 1)}>
                 Previous
@@ -208,35 +196,7 @@ export function Story() {
           ))}
         </div>
 
-        <div className="mvv">
-          <div className="mvv-tabs" role="tablist" aria-label="Mission, vision, and values">
-            {(['mission', 'vision', 'values'] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={tab === item}
-                onClick={() => setTab(item)}
-              >
-                {item === 'mission' ? 'Mission' : item === 'vision' ? 'Vision' : 'Values'}
-              </button>
-            ))}
-          </div>
-          <div className="mvv-panel" role="tabpanel">
-            {tab === 'values' ? (
-              <ul className="value-list">
-                {site.values.map((value) => (
-                  <li key={value.title}>
-                    <strong>{value.title}</strong>
-                    <span>{value.body}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>{panelText}</p>
-            )}
-          </div>
-        </div>
+        <MissionBoard />
       </div>
     </section>
   )

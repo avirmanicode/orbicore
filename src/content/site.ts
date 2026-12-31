@@ -9,20 +9,24 @@ export const site = {
   subtitle: 'Adaptive battery control for small satellites.',
   productIntro:
     'OrbiCore is a student-developed battery controller that combines hardware and embedded software to manage lithium-ion batteries for small satellites in low Earth orbit. Our current prototype focuses on preventing damaging cold charging and monitoring battery conditions.',
+  batteryImage: '/media/product/18650.webp',
   features: [
     {
-      title: 'Temperature-aware charging',
+      id: 'thermal',
+      title: 'Temperature-Aware Charging',
       body: 'Warms the battery before charging when necessary.',
       status: 'current' as const,
     },
     {
-      title: 'Battery health monitoring',
+      id: 'health',
+      title: 'Battery Health Monitoring',
       body: 'Tracks voltage, current, and temperature.',
       status: 'current' as const,
     },
     {
-      title: 'Adaptive voltage limits',
-      body: 'Planned development to adjust operating limits as battery capacity changes.',
+      id: 'voltage',
+      title: 'Adaptive Voltage Limits',
+      body: 'Adjusts operating voltage limits as battery capacity changes.',
       status: 'planned' as const,
     },
   ],
@@ -65,7 +69,7 @@ export const storyChapters: StoryChapter[] = [
     body: 'We all attend the Academies of Loudoun and are currently in the engineering or IT pathways, having previously completed the entrepreneurship pathway. Through this two-year course, we learned to identify problems, develop solutions, and evaluate their feasibility. In our freshman year, we learned about the Lean Business Canvas. In our sophomore year, we learned how to “debug the world” and develop ideas to pitch to investors at the end of the year. Now that we are in the engineering or IT pathways, we wanted to combine our interests in entrepreneurship, engineering, and IT to solve a real-world problem. This led us to explore several challenges across the aerospace industry.',
     image: '/media/story/01-academies-of-loudoun.webp',
     imageAlt: 'Exterior of the Academies of Loudoun, viewed from the bus loop.',
-    credit: 'Academies of Loudoun from bus loop, Vahurzpu, CC BY-SA 4.0. Cropped for layout.',
+    credit: 'Academies of Loudoun from bus loop, Vahurzpu, CC BY-SA 4.0.',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Academies_of_Loudoun_from_bus_loop.jpg',
     sourceLabel: 'Wikimedia Commons',
     emptyNote: null,
@@ -75,7 +79,7 @@ export const storyChapters: StoryChapter[] = [
     number: '02',
     short: 'Discovery',
     title: 'The Discovery',
-    body: "Our shared interest in aerospace grew as we followed SpaceX's Transporter-17 mission in July 2026, which launched several small satellites, including NASA's R5-S9 CubeSat. We became interested in the growing accessibility of satellite technology and the engineering challenges associated with smaller spacecraft. This led us to investigate how satellites sustain their operations throughout their missions.",
+    body: "Our interest in aerospace engineering began with a high-altitude balloon experiment. The experience made us curious about the engineering challenges associated with operating equipment beyond Earth's surface. Our interest grew as we followed SpaceX's Transporter-17 mission in July 2026, which deployed several small satellites, including NASA's R5-S9 CubeSat. We began investigating how smaller spacecraft sustain their operations throughout their missions.",
     image: null,
     imageAlt: 'Transporter-17 launch photograph, not yet supplied.',
     credit: null,
@@ -315,9 +319,9 @@ export const timeline = [
   },
   {
     step: 'Testing',
-    image: '/media/gallery/05-multimeter-and-assembly-tools.webp',
-    caption: 'Multimeter and assembly tools',
-    note: 'Tools used during development. No test outcome is shown.',
+    image: null,
+    caption: '',
+    note: '',
   },
   {
     step: 'Prototype',
@@ -361,7 +365,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A current and voltage monitor. In the plan, one sensor is assigned to each test cell so charge and discharge can be logged separately.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/ina219.webp',
     imageCredit: null,
   },
   {
@@ -372,7 +376,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A digital temperature probe. The plan places probes on the cells so charging decisions can use measured cell temperature.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/ds18b20.webp',
     imageCredit: null,
   },
   {
@@ -383,7 +387,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A lithium-ion charging module. The engineering plan uses it to set the charge path for the 14500 cells during bench testing.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/tp4056.webp',
     imageCredit: null,
   },
   {
@@ -394,7 +398,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'The cell format specified for the prototype. These cells belong to the engineering test plan. The display CubeSat is not intended to hold live cells.',
     context: 'Battery hardware for the FlatSat test setup. Not used in the display model.',
-    image: null,
+    image: '/media/parts/cell.webp',
     imageCredit: null,
   },
   {
@@ -405,7 +409,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A semiconductor switch. In the plan it controls current paths on the MOSFET board without a mechanical contact.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/mosfet.webp',
     imageCredit: null,
   },
   {
@@ -416,7 +420,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A 5 V relay module used to change which circuit is connected to a cell during the simulated sunlight and eclipse portions of the bench cycle.',
     context: 'Working electronics for the FlatSat test setup. The display CAD may show simplified blocks.',
-    image: null,
+    image: '/media/parts/relay.webp',
     imageCredit: null,
   },
   {
@@ -427,7 +431,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'The logging interface in the plan. Measurements are written for later review. No experimental dataset is published on this site.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/sd-module.webp',
     imageCredit: null,
   },
   {
@@ -449,7 +453,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'An inline fuse holder with a 2 A fuse, included so a fault current can open the circuit.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/fuse.webp',
     imageCredit: null,
   },
   {
@@ -471,7 +475,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Screw terminals for attaching wires to the MOSFET board.',
     context: 'Assembly hardware for the working electronics.',
-    image: null,
+    image: '/media/parts/terminals.webp',
     imageCredit: null,
   },
   {
@@ -482,7 +486,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Fixed resistors used in the control circuits. The 5.1 kΩ value is associated with the TP4056 charge-current setting in the engineering plan.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/resistors.webp',
     imageCredit: null,
   },
   {
@@ -493,7 +497,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'A bench supply for the test setup. It is laboratory power, not a spacecraft power system.',
     context: 'Bench test equipment.',
-    image: null,
+    image: '/media/parts/usb.webp',
     imageCredit: null,
   },
   {
@@ -504,7 +508,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Removable storage for logged measurements from the bench test.',
     context: 'Working electronics for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/sd-card.webp',
     imageCredit: null,
   },
   {
@@ -515,7 +519,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'A thin polyimide heater. In the test plan it warms the OrbiCore-controlled cell before charging when the cell is below the permitted charging temperature.',
     context: 'Thermal hardware for the FlatSat test setup.',
-    image: null,
+    image: '/media/parts/heater.webp',
     imageCredit: null,
   },
   {
@@ -537,7 +541,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Polyimide tape used to hold temperature probes against the cells.',
     context: 'Assembly supply for the test setup.',
-    image: null,
+    image: '/media/parts/kapton.webp',
     imageCredit: null,
   },
   {
@@ -548,7 +552,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Foam insulation specified at 3 mm. The materials plan uses it as a liner around a cell bay.',
     context: 'Thermal hardware. The display enclosure and the test setup are separate builds.',
-    image: null,
+    image: '/media/parts/foam.webp',
     imageCredit: null,
   },
   {
@@ -559,7 +563,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'An aluminum sheet, specified at about 1.6 mm, used as a heat wall for the load resistors.',
     context: 'Thermal hardware for the bench and display construction.',
-    image: null,
+    image: '/media/parts/heat-wall.webp',
     imageCredit: null,
   },
   {
@@ -570,7 +574,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'A thinner aluminum sheet, specified at about 1 mm, used as a heat shield and to strap the resistors.',
     context: 'Thermal hardware for the bench and display construction.',
-    image: null,
+    image: '/media/parts/heat-shield.webp',
     imageCredit: null,
   },
   {
@@ -581,7 +585,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Thermal paste applied under the load resistors to improve contact with the heat wall.',
     context: 'Thermal assembly supply.',
-    image: null,
+    image: '/media/parts/paste.webp',
     imageCredit: null,
   },
   {
@@ -603,7 +607,7 @@ export const buildParts: BuildPart[] = [
     core: true,
     detail: 'The four printed drawers in the display concept: Cells, Charge + Sense, Switches, and Brain.',
     context: 'Display construction.',
-    image: null,
+    image: '/media/parts/drawers.webp',
     imageCredit: null,
   },
   {
@@ -614,7 +618,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Holders that keep cells in place. Live cells belong to the test plan, not the display model.',
     context: 'Used with the engineering test hardware.',
-    image: null,
+    image: '/media/parts/holders.webp',
     imageCredit: null,
   },
   {
@@ -625,7 +629,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'A solderless board for early circuit checks before the soldered assembly.',
     context: 'Development hardware.',
-    image: null,
+    image: '/media/parts/breadboard.webp',
     imageCredit: null,
   },
   {
@@ -636,7 +640,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Short wires used during breadboard development.',
     context: 'Development hardware.',
-    image: null,
+    image: '/media/parts/jumpers.webp',
     imageCredit: null,
   },
   {
@@ -647,7 +651,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Heavier 22 AWG wire for power paths and thinner 26 AWG wire for signals.',
     context: 'Assembly supply.',
-    image: null,
+    image: '/media/parts/wire.webp',
     imageCredit: null,
   },
   {
@@ -658,7 +662,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Lever connectors used to join circuit wires without soldering every junction.',
     context: 'Assembly hardware. Workshop photographs show lever connectors on the bench.',
-    image: null,
+    image: '/media/parts/levers.webp',
     imageCredit: null,
   },
   {
@@ -669,7 +673,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Tubing that covers soldered or joined wire ends after assembly.',
     context: 'Assembly supply.',
-    image: null,
+    image: '/media/parts/heatshrink.webp',
     imageCredit: null,
   },
   {
@@ -680,7 +684,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'M3 fasteners for the printed display structure.',
     context: 'Display construction.',
-    image: null,
+    image: '/media/parts/screws.webp',
     imageCredit: null,
   },
   {
@@ -691,7 +695,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'A rubber grommet for wires that pass through a panel opening.',
     context: 'Display and assembly hardware.',
-    image: null,
+    image: '/media/parts/grommet.webp',
     imageCredit: null,
   },
   {
@@ -702,7 +706,7 @@ export const buildParts: BuildPart[] = [
     core: false,
     detail: 'Foam tape for holding lightweight parts in place during assembly.',
     context: 'Assembly supply.',
-    image: null,
+    image: '/media/parts/foam-tape.webp',
     imageCredit: null,
   },
   {
@@ -724,18 +728,21 @@ export const sdgs = [
     title: 'Industry, Innovation and Infrastructure',
     body: 'Advances accessible aerospace and battery management technologies.',
     href: 'https://sdgs.un.org/goals/goal9',
+    icon: '/media/sdg/sdg-09.png',
   },
   {
     number: '12',
     title: 'Responsible Consumption and Production',
     body: 'Aims to extend battery lifespan and reduce resource consumption.',
     href: 'https://sdgs.un.org/goals/goal12',
+    icon: '/media/sdg/sdg-12.png',
   },
   {
     number: '13',
     title: 'Climate Action',
     body: 'Supports longer satellite missions for environmental and climate monitoring.',
     href: 'https://sdgs.un.org/goals/goal13',
+    icon: '/media/sdg/sdg-13.png',
   },
 ]
 

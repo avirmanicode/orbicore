@@ -18,18 +18,14 @@ export function Impact() {
         <div className="section-heading">
           <h2 id="impact-title">Our Impact</h2>
         </div>
-        <p className="lead">
-          These goals describe intended contributions. They are not measured results, and they do not indicate United Nations endorsement.
-        </p>
         <div className="sdg-grid">
           {sdgs.map((goal) => (
             <article key={goal.number} className="sdg-card">
-              <p className="mono">SDG {goal.number}</p>
+              <a href={goal.href} target="_blank" rel="noreferrer">
+                <img src={goal.icon} alt={`${goal.title}. Opens the official goal page.`} />
+              </a>
               <h3>{goal.title}</h3>
               <p>{goal.body}</p>
-              <a href={goal.href} target="_blank" rel="noreferrer">
-                Official goal page
-              </a>
             </article>
           ))}
         </div>
@@ -106,9 +102,6 @@ export function Build() {
         <div className="section-heading">
           <h2 id="build-title">The Build</h2>
         </div>
-        <p className="lead">
-          Components from the engineering plan. The catalog describes intended function. It is not a certification of which parts are installed, and the display model is separate from the FlatSat test board.
-        </p>
         <div className="filter-row" role="group" aria-label="Component categories">
           {[
             ['all', 'All'],
@@ -165,8 +158,6 @@ export function Build() {
             </div>
             <p>{selected.caption}</p>
             <p>{selected.detail}</p>
-            <p className="credit">{selected.context}</p>
-            {selected.imageCredit ? <p className="credit">{selected.imageCredit}</p> : <p className="credit">No verified component photograph is attached to this slot.</p>}
           </div>
         </div>
       ) : null}
@@ -181,7 +172,6 @@ export function Timeline({ onOpen }: { onOpen: (item: LightboxItem) => void }) {
         <div className="section-heading">
           <h2 id="timeline-title">From Concept to Prototype</h2>
         </div>
-        <p className="lead">Development is ongoing. The CAD view is the display concept. The workshop photographs are from the working electronics build.</p>
         <ol className="timeline">
           {timeline.map((item) => (
             <li key={item.step}>
@@ -189,19 +179,17 @@ export function Timeline({ onOpen }: { onOpen: (item: LightboxItem) => void }) {
                 <button
                   type="button"
                   className="timeline-card"
-                  onClick={() => onOpen({ src: item.image!, caption: item.caption, alt: item.note })}
+                  onClick={() => onOpen({ src: item.image!, caption: item.step, alt: `${item.step} stage` })}
                 >
-                  <img src={item.image} alt={item.note} />
+                  <img src={item.image} alt={`${item.step} stage`} />
                   <span>{item.step}</span>
-                  <small>{item.caption}</small>
                 </button>
               ) : (
                 <div className="timeline-card empty">
-                  <div className="empty-frame">
-                    <span>{item.caption}</span>
+                  <div className={item.step === 'Testing' ? 'blank-slot' : 'empty-frame'}>
+                    {item.step === 'Testing' ? <span className="sr-only">Testing image slot blank</span> : <span>{item.caption || 'Photograph pending'}</span>}
                   </div>
                   <span>{item.step}</span>
-                  <small>{item.note}</small>
                 </div>
               )}
             </li>
@@ -218,8 +206,8 @@ export function Gallery() {
   const items = kind === 'build' ? galleryPhotos : galleryCad
   const lightboxItems = items.map((item) => ({
     src: item.file,
-    caption: item.kind === 'cad' ? `${item.caption}. CAD design illustration.` : item.caption,
-    alt: item.kind === 'cad' ? `${item.caption}. CubeSat display concept CAD render.` : item.caption,
+    caption: item.caption,
+    alt: item.kind === 'cad' ? `${item.caption}. CubeSat design model CAD render.` : item.caption,
   }))
 
   return (
@@ -320,41 +308,59 @@ export function Demo() {
 }
 
 export function Footer() {
+  const [open, setOpen] = useState(false)
+
   return (
     <footer className="site-footer">
       <div className="section-inner footer-inner">
-        <p>
-          <strong>{site.productName}</strong>
-          <span>{site.teamName}</span>
-        </p>
+        <p className="footer-mark">{site.productName}</p>
         <div className="credits">
-          <p>
-            School photograph: Academies of Loudoun from bus loop, Vahurzpu,{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
-              CC BY-SA 4.0
-            </a>
-            , via{' '}
-            <a href="https://commons.wikimedia.org/wiki/File:Academies_of_Loudoun_from_bus_loop.jpg" target="_blank" rel="noreferrer">
-              Wikimedia Commons
-            </a>
-            . Cropped and converted for the site.
-          </p>
-          <p>
-            Future chapter image: PREFIRE CubeSat in Earth Orbit (Artist&apos;s Concept),{' '}
-            <a href="https://science.nasa.gov/photojournal/prefire-cubesat-in-earth-orbit-artists-concept/" target="_blank" rel="noreferrer">
-              NASA/JPL-Caltech
-            </a>
-            . Illustrative only. It does not show OrbiCore and does not imply NASA endorsement.
-          </p>
-          <p>
-            Earth imagery: The Blue Marble, Apollo 17, NASA, public domain. Horizon and globe crops were prepared for this site. The orbital simulation is educational.
-          </p>
-          <p>
-            Sustainable Development Goal names link to the official United Nations goal pages. This site is not affiliated with or endorsed by the United Nations.
-          </p>
-          <p>
-            Goddard Space Flight Center photograph supplied by the team. The visit description does not indicate NASA affiliation or endorsement.
-          </p>
+          <button
+            type="button"
+            className="credits-toggle"
+            aria-expanded={open}
+            aria-controls="image-credits"
+            onClick={() => setOpen((value) => !value)}
+          >
+            Image credits
+          </button>
+          {open ? (
+            <div id="image-credits" className="credits-panel">
+              <p>
+                School photograph: Academies of Loudoun from bus loop, Vahurzpu,{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
+                  CC BY-SA 4.0
+                </a>
+                , via{' '}
+                <a href="https://commons.wikimedia.org/wiki/File:Academies_of_Loudoun_from_bus_loop.jpg" target="_blank" rel="noreferrer">
+                  Wikimedia Commons
+                </a>
+                .
+              </p>
+              <p>
+                Future chapter image: PREFIRE CubeSat in Earth Orbit (Artist&apos;s Concept),{' '}
+                <a href="https://science.nasa.gov/photojournal/prefire-cubesat-in-earth-orbit-artists-concept/" target="_blank" rel="noreferrer">
+                  NASA/JPL-Caltech
+                </a>
+                . Illustrative only. It does not show OrbiCore.
+              </p>
+              <p>
+                Earth imagery: The Blue Marble, Apollo 17, NASA, public domain. Horizon and globe crops were prepared for this site.
+              </p>
+              <p>
+                Goddard Space Flight Center photograph supplied by the team.
+              </p>
+              <p>
+                United Nations Sustainable Development Goal icons are used without implying endorsement.
+              </p>
+              <p>
+                NASA imagery does not imply NASA endorsement.
+              </p>
+              <p>
+                Component catalog photographs are cutouts prepared from freely licensed source photographs. The modular drawers image is a CAD render of the display model. Detailed source credits will be listed here as each photograph is confirmed.
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
     </footer>

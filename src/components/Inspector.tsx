@@ -37,13 +37,7 @@ export function Inspector() {
   return (
     <div className="inspector">
       <div className="inspector-head">
-        <div>
-          <p className="kicker">CubeSat display concept</p>
-          <h3>Exploded-view inspection</h3>
-        </div>
-        <p className="inspector-note">
-          Annotated CAD renders of the display concept. This is not a manipulable 3D model, and it is not the FlatSat test board.
-        </p>
+        <h3>CubeSat Design Model</h3>
       </div>
 
       <div className="inspector-controls">
@@ -89,7 +83,7 @@ export function Inspector() {
         <div className="inspector-view">
           <div className="inspector-zoom" style={{ transform: `scale(${zoom})` }}>
             <div className="inspector-figure">
-              <img key={view.id} src={view.file} alt={`${view.caption}. CubeSat display concept CAD render.`} />
+              <img key={view.id} src={view.file} alt={`${view.caption}. CubeSat design model CAD render.`} />
               <div className="inspector-annotations" aria-hidden="true">
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none">
                   {notes.map((note) => (
@@ -112,11 +106,10 @@ export function Inspector() {
               </div>
             </div>
           </div>
-          <p className="callout">{view.group === 'drawer' ? drawers.find((item) => item.id === view.id)?.label : 'Display concept CAD'}</p>
+          <p className="callout">{view.caption}</p>
         </div>
         <aside className="inspector-aside">
           <p className="mono">{view.caption}</p>
-          <p>{view.note}</p>
           <ul className="ann-list">
             {notes.map((note) => (
               <li key={note.id}>{note.label}</li>
