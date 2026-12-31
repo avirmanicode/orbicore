@@ -356,6 +356,9 @@ export function Footer() {
               <p>
                 NASA imagery does not imply NASA endorsement.
               </p>
+              <p>
+                Component catalog photographs are cutouts prepared from freely licensed source photographs. The modular drawers image is a CAD render of the display model. Detailed source credits will be listed here as each photograph is confirmed.
+              </p>
             </div>
           ) : null}
         </div>
