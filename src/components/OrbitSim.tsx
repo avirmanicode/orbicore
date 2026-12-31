@@ -71,19 +71,19 @@ function phaseLabel(phase: Phase) {
 }
 
 function orbitFill(minutes: number) {
-  if (minutes < RETURN_WINDOW) return 0.46
+  if (minutes < RETURN_WINDOW) return 0.68
   if (minutes < SUNLIGHT) {
     const t = (minutes - RETURN_WINDOW) / (SUNLIGHT - RETURN_WINDOW)
-    return 0.46 + t * 0.34
+    return 0.68 + t * 0.2
   }
   const t = (minutes - SUNLIGHT) / (PERIOD - SUNLIGHT)
-  return 0.8 - t * 0.34
+  return 0.88 - t * 0.2
 }
 
 function afterEclipseFill(mode: Mode, progress: number) {
   const held = orbitFill(PERIOD)
   if (mode === 'with') return held
-  return held - progress * 0.22
+  return held - progress * 0.46
 }
 
 function drawCraft(ctx: CanvasRenderingContext2D, scale: number, lit: boolean) {

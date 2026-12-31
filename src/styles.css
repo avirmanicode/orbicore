@@ -582,7 +582,7 @@ section, .hero { scroll-margin-top: calc(var(--header) + 12px); }
   font-size: 0.78rem;
 }
 .battery-shell {
-  height: 12px;
+  height: 16px;
   border: 1px solid rgba(126, 168, 190, 0.45);
   background: rgba(7, 11, 16, 0.7);
 }
