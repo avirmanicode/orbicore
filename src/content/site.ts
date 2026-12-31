@@ -9,20 +9,24 @@ export const site = {
   subtitle: 'Adaptive battery control for small satellites.',
   productIntro:
     'OrbiCore is a student-developed battery controller that combines hardware and embedded software to manage lithium-ion batteries for small satellites in low Earth orbit. Our current prototype focuses on preventing damaging cold charging and monitoring battery conditions.',
+  batteryImage: '/media/product/18650.webp',
   features: [
     {
-      title: 'Temperature-aware charging',
+      id: 'thermal',
+      title: 'Temperature-Aware Charging',
       body: 'Warms the battery before charging when necessary.',
       status: 'current' as const,
     },
     {
-      title: 'Battery health monitoring',
+      id: 'health',
+      title: 'Battery Health Monitoring',
       body: 'Tracks voltage, current, and temperature.',
       status: 'current' as const,
     },
     {
-      title: 'Adaptive voltage limits',
-      body: 'Planned development to adjust operating limits as battery capacity changes.',
+      id: 'voltage',
+      title: 'Adaptive Voltage Limits',
+      body: 'Adjusts operating voltage limits as battery capacity changes.',
       status: 'planned' as const,
     },
   ],
@@ -65,7 +69,7 @@ export const storyChapters: StoryChapter[] = [
     body: 'We all attend the Academies of Loudoun and are currently in the engineering or IT pathways, having previously completed the entrepreneurship pathway. Through this two-year course, we learned to identify problems, develop solutions, and evaluate their feasibility. In our freshman year, we learned about the Lean Business Canvas. In our sophomore year, we learned how to “debug the world” and develop ideas to pitch to investors at the end of the year. Now that we are in the engineering or IT pathways, we wanted to combine our interests in entrepreneurship, engineering, and IT to solve a real-world problem. This led us to explore several challenges across the aerospace industry.',
     image: '/media/story/01-academies-of-loudoun.webp',
     imageAlt: 'Exterior of the Academies of Loudoun, viewed from the bus loop.',
-    credit: 'Academies of Loudoun from bus loop, Vahurzpu, CC BY-SA 4.0. Cropped for layout.',
+    credit: 'Academies of Loudoun from bus loop, Vahurzpu, CC BY-SA 4.0.',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Academies_of_Loudoun_from_bus_loop.jpg',
     sourceLabel: 'Wikimedia Commons',
     emptyNote: null,
@@ -75,7 +79,7 @@ export const storyChapters: StoryChapter[] = [
     number: '02',
     short: 'Discovery',
     title: 'The Discovery',
-    body: "Our shared interest in aerospace grew as we followed SpaceX's Transporter-17 mission in July 2026, which launched several small satellites, including NASA's R5-S9 CubeSat. We became interested in the growing accessibility of satellite technology and the engineering challenges associated with smaller spacecraft. This led us to investigate how satellites sustain their operations throughout their missions.",
+    body: "Our interest in aerospace engineering began with a high-altitude balloon experiment. The experience made us curious about the engineering challenges associated with operating equipment beyond Earth's surface. Our interest grew as we followed SpaceX's Transporter-17 mission in July 2026, which deployed several small satellites, including NASA's R5-S9 CubeSat. We began investigating how smaller spacecraft sustain their operations throughout their missions.",
     image: null,
     imageAlt: 'Transporter-17 launch photograph, not yet supplied.',
     credit: null,
@@ -315,9 +319,9 @@ export const timeline = [
   },
   {
     step: 'Testing',
-    image: '/media/gallery/05-multimeter-and-assembly-tools.webp',
-    caption: 'Multimeter and assembly tools',
-    note: 'Tools used during development. No test outcome is shown.',
+    image: null,
+    caption: '',
+    note: '',
   },
   {
     step: 'Prototype',
@@ -724,18 +728,21 @@ export const sdgs = [
     title: 'Industry, Innovation and Infrastructure',
     body: 'Advances accessible aerospace and battery management technologies.',
     href: 'https://sdgs.un.org/goals/goal9',
+    icon: '/media/sdg/sdg-09.png',
   },
   {
     number: '12',
     title: 'Responsible Consumption and Production',
     body: 'Aims to extend battery lifespan and reduce resource consumption.',
     href: 'https://sdgs.un.org/goals/goal12',
+    icon: '/media/sdg/sdg-12.png',
   },
   {
     number: '13',
     title: 'Climate Action',
     body: 'Supports longer satellite missions for environmental and climate monitoring.',
     href: 'https://sdgs.un.org/goals/goal13',
+    icon: '/media/sdg/sdg-13.png',
   },
 ]
 

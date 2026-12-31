@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../content/site'
-import { useIsVisible, usePageVisible, usePrefersReducedMotion } from '../hooks/useMedia'
+import { useIsVisible, usePageVisible } from '../hooks/useMedia'
 
 const PERIOD = site.orbit.periodMin
 const SUNLIGHT = site.orbit.sunlightMin
+const RETURN_WINDOW = 6
 
-type Condition = 'below' | 'above'
+type Mode = 'without' | 'with'
+type Phase = 'eclipse' | 'return' | 'sunlight'
 
-function phaseOf(minutes: number) {
-  return minutes < SUNLIGHT ? 'sunlight' : 'eclipse'
+function phaseOf(minutes: number): Phase {
+  if (minutes >= SUNLIGHT) return 'eclipse'
+  if (minutes < RETURN_WINDOW) return 'return'
+  return 'sunlight'
 }
 
 function orbitAngle(minutes: number) {
@@ -30,34 +34,39 @@ function satellitePoint(minutes: number, cx: number, cy: number, rx: number, ry:
   }
 }
 
-function controllerStatus(kind: 'fixed' | 'orbicore', minutes: number, condition: Condition) {
-  const phase = phaseOf(minutes)
+function copyFor(mode: Mode, phase: Phase) {
   if (phase === 'eclipse') {
     return {
-      solar: 'Unavailable',
-      battery: 'Discharging',
-      thermal: kind === 'orbicore' ? 'Thermal management active' : 'No cold-charge protection',
+      status: 'Battery discharging',
+      body: 'The satellite relies on its battery as temperatures may fall.',
     }
   }
-  if (condition === 'above') {
-    return {
-      solar: 'Available',
-      battery: 'Charging',
-      thermal: 'At or above the charging condition',
-    }
+  if (phase === 'return') {
+    return mode === 'without'
+      ? {
+          status: 'Cold-charging risk',
+          body: 'Charging may begin before the battery has warmed, contributing to battery degradation.',
+        }
+      : {
+          status: 'Warming before charging',
+          body: 'OrbiCore delays charging until the battery is warm enough.',
+        }
   }
-  if (kind === 'fixed') {
-    return {
-      solar: 'Available',
-      battery: 'Charging without cold-charge protection',
-      thermal: 'Below the charging condition',
-    }
-  }
-  return {
-    solar: 'Available',
-    battery: 'Charging held',
-    thermal: 'Heater warming',
-  }
+  return mode === 'without'
+    ? {
+        status: 'Battery charging',
+        body: 'Solar panels supply power to recharge the battery.',
+      }
+    : {
+        status: 'Temperature-controlled charging',
+        body: 'Charging is permitted once the battery reaches an appropriate temperature.',
+      }
+}
+
+function phaseLabel(phase: Phase) {
+  if (phase === 'eclipse') return 'Eclipse'
+  if (phase === 'return') return 'Returning to sunlight'
+  return 'Sunlight'
 }
 
 function drawCraft(ctx: CanvasRenderingContext2D, scale: number, lit: boolean) {
@@ -133,15 +142,17 @@ function drawCraft(ctx: CanvasRenderingContext2D, scale: number, lit: boolean) {
 export function OrbitSim() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const canvasWrapRef = useRef<HTMLDivElement>(null)
   const earthRef = useRef<HTMLImageElement | null>(null)
   const [earthReady, setEarthReady] = useState(false)
   const [minutes, setMinutes] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [condition, setCondition] = useState<Condition>('below')
-  const reduced = usePrefersReducedMotion()
+  const [mode, setMode] = useState<Mode>('without')
   const visible = useIsVisible(wrapRef)
   const pageVisible = usePageVisible()
   const phase = phaseOf(minutes)
+  const copy = copyFor(mode, phase)
+  const shown = Math.min(PERIOD, minutes)
 
   useEffect(() => {
     const image = new Image()
@@ -161,7 +172,7 @@ export function OrbitSim() {
       last = now
       setMinutes((value) => {
         const next = value + delta * (PERIOD / 28)
-        return next >= PERIOD ? 0 : next
+        return next >= PERIOD ? next - PERIOD : next
       })
       frame = requestAnimationFrame(step)
     }
@@ -171,14 +182,13 @@ export function OrbitSim() {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const wrap = wrapRef.current
+    const wrap = canvasWrapRef.current
     if (!canvas || !wrap) return
 
     const draw = () => {
       const rect = wrap.getBoundingClientRect()
-      const width = Math.max(300, Math.floor(rect.width))
-      const ratio = width < 560 ? 0.78 : 0.52
-      const height = Math.max(240, Math.floor(width * ratio))
+      const width = Math.max(280, Math.floor(rect.width))
+      const height = Math.max(240, Math.floor(Math.min(width * 0.78, 460)))
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = width * dpr
       canvas.height = height * dpr
@@ -190,45 +200,43 @@ export function OrbitSim() {
       ctx.fillStyle = '#070a0d'
       ctx.fillRect(0, 0, width, height)
 
-      const starCount = 42
+      const starCount = 36
       let seed = 19
       const nextStar = () => {
         seed = (seed * 16807) % 2147483647
         return (seed - 1) / 2147483646
       }
       for (let i = 0; i < starCount; i += 1) {
-        ctx.fillStyle = `rgba(220, 230, 238, ${0.28 + nextStar() * 0.22})`
+        ctx.fillStyle = `rgba(220, 230, 238, ${0.22 + nextStar() * 0.2})`
         ctx.beginPath()
-        ctx.arc(nextStar() * width, nextStar() * height, 0.7 + nextStar() * 0.4, 0, Math.PI * 2)
+        ctx.arc(nextStar() * width, nextStar() * height, 0.6 + nextStar() * 0.35, 0, Math.PI * 2)
         ctx.fill()
       }
 
       const cx = width * 0.5
-      const cy = height * 0.54
-      const radius = Math.min(width, height) * (width < 560 ? 0.2 : 0.22)
-      const rx = radius * 1.85
-      const ry = radius * 1.85
+      const cy = height * 0.52
+      const radius = Math.min(width, height) * (width < 520 ? 0.2 : 0.23)
+      const rx = radius * 1.78
+      const ry = radius * 1.78
 
-      const sunGlow = ctx.createRadialGradient(cx - rx * 0.92, cy, 8, cx - rx * 0.92, cy, radius * 2.4)
-      sunGlow.addColorStop(0, 'rgba(255, 214, 140, 0.28)')
-      sunGlow.addColorStop(1, 'rgba(255, 214, 140, 0)')
+      const sunGlow = ctx.createRadialGradient(cx - rx * 0.92, cy, 8, cx - rx * 0.92, cy, radius * 2.2)
+      sunGlow.addColorStop(0, 'rgba(214, 176, 96, 0.22)')
+      sunGlow.addColorStop(1, 'rgba(214, 176, 96, 0)')
       ctx.fillStyle = sunGlow
       ctx.fillRect(0, 0, width, height)
 
-      ctx.save()
       const sunSpan = (SUNLIGHT / PERIOD) * Math.PI * 2
       const sunStart = Math.PI - sunSpan / 2
       ctx.beginPath()
       ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart, sunStart + sunSpan)
-      ctx.strokeStyle = 'rgba(255, 214, 140, 0.78)'
-      ctx.lineWidth = 1.8
+      ctx.strokeStyle = 'rgba(214, 176, 96, 0.72)'
+      ctx.lineWidth = 1.4
       ctx.stroke()
       ctx.beginPath()
       ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart + sunSpan, sunStart + Math.PI * 2)
-      ctx.strokeStyle = 'rgba(92, 122, 158, 0.9)'
-      ctx.lineWidth = 1.8
+      ctx.strokeStyle = 'rgba(110, 158, 196, 0.78)'
+      ctx.lineWidth = 1.4
       ctx.stroke()
-      ctx.restore()
 
       const earth = earthRef.current
       ctx.save()
@@ -252,86 +260,77 @@ export function OrbitSim() {
       ctx.restore()
 
       ctx.beginPath()
-      ctx.arc(cx, cy, radius + 2.5, -Math.PI * 0.55, Math.PI * 0.55)
-      ctx.strokeStyle = 'rgba(167, 221, 244, 0.55)'
-      ctx.lineWidth = 2.4
+      ctx.arc(cx, cy, radius + 2.2, -Math.PI * 0.55, Math.PI * 0.55)
+      ctx.strokeStyle = 'rgba(167, 221, 244, 0.42)'
+      ctx.lineWidth = 1.8
       ctx.stroke()
       ctx.beginPath()
-      ctx.arc(cx, cy, radius + 2.5, Math.PI * 0.45, Math.PI * 1.55)
-      ctx.strokeStyle = 'rgba(70, 110, 150, 0.35)'
-      ctx.lineWidth = 2
+      ctx.arc(cx, cy, radius + 2.2, Math.PI * 0.45, Math.PI * 1.55)
+      ctx.strokeStyle = 'rgba(70, 110, 150, 0.32)'
+      ctx.lineWidth = 1.6
       ctx.stroke()
 
-      ctx.fillStyle = 'rgba(255, 220, 160, 0.92)'
-      ctx.font = '12px "Roboto Mono", monospace'
-      ctx.fillText('SUNLIGHT', Math.max(10, cx - rx - 4), Math.max(16, cy - ry * 0.72 - 12))
-      ctx.fillStyle = 'rgba(150, 176, 204, 0.95)'
-      const eclipseLabel = 'ECLIPSE'
-      ctx.fillText(eclipseLabel, Math.min(width - 68, cx + rx - 52), Math.max(16, cy - ry * 0.72 - 12))
-
       const sat = satellitePoint(minutes, cx, cy, rx, ry)
-      const lit = phase === 'sunlight'
+      const lit = phase !== 'eclipse'
       ctx.save()
       ctx.translate(sat.x, sat.y)
       ctx.beginPath()
-      ctx.arc(0, 0, width < 560 ? 16 : 20, 0, Math.PI * 2)
-      ctx.fillStyle = lit ? 'rgba(255, 214, 140, 0.16)' : 'rgba(92, 122, 158, 0.22)'
+      ctx.arc(0, 0, width < 520 ? 14 : 17, 0, Math.PI * 2)
+      ctx.fillStyle = lit ? 'rgba(214, 176, 96, 0.14)' : 'rgba(110, 158, 196, 0.18)'
       ctx.fill()
       ctx.rotate(Math.sin(sat.angle) * 0.18)
-      drawCraft(ctx, width < 560 ? 1.35 : 1.7, lit)
+      drawCraft(ctx, width < 520 ? 1.15 : 1.4, lit)
       ctx.restore()
 
       ctx.fillStyle = '#a7ddf4'
-      ctx.font = '12px "Roboto Mono", monospace'
-      const labelX = sat.x > width - 90 ? sat.x - 78 : sat.x + 20
-      const labelY = sat.y < 28 ? sat.y + 28 : sat.y - 16
-      ctx.fillText('CubeSat', labelX, labelY)
+      ctx.font = '11px "Roboto Mono", monospace'
+      const label = copy.status
+      const labelWidth = ctx.measureText(label).width
+      const labelX = sat.x > width - labelWidth - 16 ? sat.x - labelWidth - 10 : sat.x + 16
+      const labelY = sat.y < 22 ? sat.y + 24 : sat.y - 12
+      ctx.fillText(label, Math.max(6, Math.min(width - labelWidth - 6, labelX)), labelY)
     }
 
     draw()
     const observer = new ResizeObserver(draw)
     observer.observe(wrap)
     return () => observer.disconnect()
-  }, [earthReady, minutes, phase, reduced])
-
-  const fixed = controllerStatus('fixed', minutes, condition)
-  const orbicore = controllerStatus('orbicore', minutes, condition)
-  const shown = Math.min(PERIOD, minutes)
+  }, [earthReady, minutes, phase, copy.status])
 
   return (
     <div className="orbit-sim" ref={wrapRef}>
-      <div className="inspector-head">
-        <div>
-          <p className="kicker">Educational orbital cycle</p>
-          <h3>95-minute orbital simulation</h3>
+      <div className="orbit-layout">
+        <div className="orbit-visual-col" ref={canvasWrapRef}>
+          <canvas
+            ref={canvasRef}
+            className="orbit-canvas"
+            aria-label="Simulated CubeSat moving between sunlight and eclipse around Earth"
+          />
         </div>
-        <p className="inspector-note">
-          Educational representation of the experimental orbital cycle. This is not a validated model of spacecraft operation, and it does not show measured temperatures or test results.
-        </p>
+        <div className="orbit-copy">
+          <h3>OrbiCore in Orbit</h3>
+          <p className="sim-caption">Illustrative simulation</p>
+          <div className="mode-toggle" role="group" aria-label="Controller comparison">
+            <button type="button" aria-pressed={mode === 'without'} onClick={() => setMode('without')}>
+              Without OrbiCore
+            </button>
+            <button type="button" aria-pressed={mode === 'with'} onClick={() => setMode('with')}>
+              With OrbiCore
+            </button>
+          </div>
+          <p className="mono orbit-phase">{phaseLabel(phase)}</p>
+          <p className="orbit-status">{copy.status}</p>
+          <p className="orbit-explain">{copy.body}</p>
+          <p className="orbit-stat mono">≈5,500 orbits per year</p>
+        </div>
       </div>
 
-      <canvas ref={canvasRef} className="orbit-canvas" aria-label="Simulated CubeSat moving between sunlight and eclipse around Earth" />
-
-      <div className="orbit-controls">
-        <button type="button" onClick={() => setPlaying(true)} disabled={playing}>
-          Play
-        </button>
-        <button type="button" onClick={() => setPlaying(false)} disabled={!playing}>
-          Pause
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setPlaying(false)
-            setMinutes(0)
-          }}
-        >
-          Restart
+      <div className="orbit-timeline-bar">
+        <button type="button" onClick={() => setPlaying((value) => !value)} aria-pressed={playing}>
+          {playing ? 'Pause' : 'Play'}
         </button>
         <label className="time-scrub">
-          <span className="mono">
-            {shown.toFixed(1)} min · {phase === 'sunlight' ? 'Sunlight' : 'Eclipse'}
-          </span>
+          <span className="sr-only">Orbital time in minutes</span>
           <input
             type="range"
             min={0}
@@ -344,47 +343,23 @@ export function OrbitSim() {
               setMinutes(Number(event.target.value))
             }}
           />
+          <span className="timeline-marks" aria-hidden="true">
+            <i style={{ left: '0%' }}>0</i>
+            <i style={{ left: `${(SUNLIGHT / PERIOD) * 100}%` }}>60</i>
+            <i style={{ left: '100%' }}>95</i>
+          </span>
         </label>
-      </div>
-
-      <div className="orbit-timeline" aria-hidden="true">
-        <span className="sun-span">Sunlight {SUNLIGHT} min</span>
-        <span className="eclipse-span">Eclipse {PERIOD - SUNLIGHT} min</span>
-        <i style={{ left: `${(shown / PERIOD) * 100}%` }} />
-      </div>
-
-      <div className="condition-row" role="group" aria-label="Illustrative battery condition">
-        <button type="button" aria-pressed={condition === 'below'} onClick={() => setCondition('below')}>
-          Below minimum charging temperature
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying(false)
+            setMinutes(0)
+          }}
+        >
+          Restart
         </button>
-        <button type="button" aria-pressed={condition === 'above'} onClick={() => setCondition('above')}>
-          At or above minimum charging temperature
-        </button>
+        <span className="mono orbit-clock">{shown.toFixed(1)} min</span>
       </div>
-
-      <div className="compare-grid">
-        <article>
-          <h4>Fixed-limit controller</h4>
-          <p>Conventional controller without cold-charge protection.</p>
-          <dl>
-            <div><dt>Solar power</dt><dd>{fixed.solar}</dd></div>
-            <div><dt>Battery</dt><dd>{fixed.battery}</dd></div>
-            <div><dt>Thermal</dt><dd>{fixed.thermal}</dd></div>
-          </dl>
-        </article>
-        <article>
-          <h4>OrbiCore</h4>
-          <p>Temperature-dependent controller with polyimide heating film.</p>
-          <dl>
-            <div><dt>Solar power</dt><dd>{orbicore.solar}</dd></div>
-            <div><dt>Battery</dt><dd>{orbicore.battery}</dd></div>
-            <div><dt>Thermal</dt><dd>{orbicore.thermal}</dd></div>
-          </dl>
-        </article>
-      </div>
-      <p className="sim-params mono">
-        Lithium-ion · {PERIOD} min orbit · {SUNLIGHT} min sunlight · {PERIOD - SUNLIGHT} min eclipse · qualitative conditions only
-      </p>
     </div>
   )
 }
