@@ -9,12 +9,12 @@ export function Hero() {
           <h1 id="hero-title">{site.headline}</h1>
           <p className="hero-sub">{site.subtitle}</p>
           <a className="btn primary" href="#product">
-            Explore OrbiCore
+            Explore OptiCore
           </a>
         </div>
         <div className="hero-frame">
           {site.heroPrototypeImage ? (
-            <img src={site.heroPrototypeImage} alt="OrbiCore prototype" />
+            <img src={site.heroPrototypeImage} alt="OptiCore prototype" />
           ) : (
             <div className="empty-frame" aria-label="Prototype photograph pending">
               <span>Prototype photograph pending</span>

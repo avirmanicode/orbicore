@@ -273,7 +273,7 @@ function DemoEmbed({ url }: { url: string }) {
     <>
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
-        title="OrbiCore product demonstration"
+        title="OptiCore product demonstration"
         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
       />
@@ -342,7 +342,7 @@ export function Footer() {
                 <a href="https://science.nasa.gov/photojournal/prefire-cubesat-in-earth-orbit-artists-concept/" target="_blank" rel="noreferrer">
                   NASA/JPL-Caltech
                 </a>
-                . Illustrative only. It does not show OrbiCore.
+                . Illustrative only. It does not show OptiCore.
               </p>
               <p>
                 Earth imagery: The Blue Marble, Apollo 17, NASA, public domain. Horizon and globe crops were prepared for this site.

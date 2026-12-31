@@ -83,7 +83,7 @@ button { cursor: pointer; }
   font-weight: 500;
   font-size: 1.15rem;
 }
-.wordmark img { height: 28px; width: auto; }
+.wordmark img { height: 32px; width: auto; max-width: min(220px, 52vw); }
 .site-nav { display: flex; gap: 18px; }
 .site-nav a {
   color: var(--muted);
@@ -552,20 +552,48 @@ section, .hero { scroll-margin-top: calc(var(--header) + 12px); }
 .explainer h3 { font-size: 1.15rem; }
 .explainer video { width: 100%; background: #000; aspect-ratio: 16 / 9; }
 
-.orbit-layout {
+.orbit-heading { margin-bottom: 14px; }
+.orbit-heading h3 { font-size: 1.25rem; }
+.orbit-compare {
   display: grid;
-  grid-template-columns: 65fr 35fr;
-  gap: 20px;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
+.orbit-panel {
+  padding: 12px;
+  border: 1px solid rgba(42, 52, 64, 0.9);
+  background: rgba(10, 15, 21, 0.55);
+}
+.orbit-panel h4 { margin-bottom: 8px; font-size: 1rem; }
 .orbit-canvas { width: 100%; background: #05070a; }
-.orbit-copy h3 { font-size: 1.25rem; }
-.sim-caption { margin-bottom: 12px; font-size: 0.82rem; }
+.sim-caption { margin-bottom: 8px; font-size: 0.82rem; }
 .mode-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .orbit-phase { color: var(--ice); font-size: 0.78rem; margin-bottom: 4px; }
-.orbit-status { font-size: 1.05rem; margin-bottom: 6px; }
+.orbit-status { font-size: 1.05rem; margin: 10px 0 6px; }
 .orbit-explain { color: #d5dee6; }
-.orbit-stat { font-size: 1.2rem; color: var(--ice); margin: 12px 0 0; }
+.orbit-stat { font-size: 1.2rem; color: var(--ice); margin: 14px 0 0; }
+.orbit-result { margin: 10px 0 0; color: var(--text); }
+.battery-meter { margin-top: 10px; }
+.battery-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ice);
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+}
+.battery-shell {
+  height: 16px;
+  border: 1px solid rgba(126, 168, 190, 0.45);
+  background: rgba(7, 11, 16, 0.7);
+}
+.battery-shell i {
+  display: block;
+  height: 100%;
+  background: #7fb4cc;
+  transition: width 280ms ease;
+}
+.battery-shell i.fall { background: #c48a6a; }
+.battery-shell i.hold { background: #8ec9a4; }
 .orbit-timeline-bar {
   display: flex;
   flex-wrap: wrap;
@@ -979,7 +1007,7 @@ section, .hero { scroll-margin-top: calc(var(--header) + 12px); }
 }
 
 @media (max-width: 1024px) {
-  .sdg-grid, .explainer, .inspector-stage, .orbit-layout, .pcb {
+  .sdg-grid, .explainer, .inspector-stage, .orbit-compare, .pcb {
     grid-template-columns: 1fr;
   }
   .story-stage { grid-template-columns: 0.95fr 1.05fr; }
@@ -1120,4 +1148,5 @@ section, .hero { scroll-margin-top: calc(var(--header) + 12px); }
     animation: none !important;
     transition: none !important;
   }
+  .battery-shell i { transition: none; }
 }
