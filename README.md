@@ -1,6 +1,6 @@
-# OrbiCore
+# OptiCore
 
-Single-page site for OrbiCore, a student-developed lithium-ion battery controller from OptiCell Aeronautics.
+Single-page site for OptiCore, a student-developed lithium-ion battery controller from OptiCell Aeronautics.
 
 This project is self-contained. Do not publish it until the owner approves the final assets and copy.
 
@@ -23,12 +23,11 @@ npm run lint
 
 Edit `src/content/site.ts`.
 
-- `logoUrl`: official logo. Leave `null` to keep the text wordmark.
+- `logoUrl`: official logo. The site currently uses the OptiCore wordmark.
 - `heroPrototypeImage`: final prototype photograph. Do not use a CAD render here.
 - Story chapters 4 and 5: fill `body` and `image` when the final copy and photographs are supplied.
 - Chapter 2 image: add the exact Transporter-17 launch photograph. Do not substitute another launch.
-- Sreehitha portrait: set `photo` on that team entry.
-- Timeline Programming and Prototype photographs: set `image` on those steps.
+- Timeline Prototype photograph: set `image` on that step.
 - Gallery: append new photographs to `galleryPhotos`.
 - `demoYouTubeUrl`: final demonstration link. The orbital explainer stays in the Product section.
 - Component photographs: set `image` and `imageCredit` on a part only after the photograph is verified for that exact component.

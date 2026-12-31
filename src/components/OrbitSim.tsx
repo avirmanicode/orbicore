@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../content/site'
-import { useIsVisible, usePageVisible } from '../hooks/useMedia'
+import { useIsVisible, usePageVisible, usePrefersReducedMotion } from '../hooks/useMedia'
 
 const PERIOD = site.orbit.periodMin
 const SUNLIGHT = site.orbit.sunlightMin
 const RETURN_WINDOW = 6
+const END_BEAT_MS = 2400
 
 type Mode = 'without' | 'with'
 type Phase = 'eclipse' | 'return' | 'sunlight'
@@ -49,7 +50,7 @@ function copyFor(mode: Mode, phase: Phase) {
         }
       : {
           status: 'Warming before charging',
-          body: 'OrbiCore delays charging until the battery is warm enough.',
+          body: 'OptiCore delays charging until the battery is warm enough.',
         }
   }
   return mode === 'without'
@@ -67,6 +68,22 @@ function phaseLabel(phase: Phase) {
   if (phase === 'eclipse') return 'Eclipse'
   if (phase === 'return') return 'Returning to sunlight'
   return 'Sunlight'
+}
+
+function orbitFill(minutes: number) {
+  if (minutes < RETURN_WINDOW) return 0.46
+  if (minutes < SUNLIGHT) {
+    const t = (minutes - RETURN_WINDOW) / (SUNLIGHT - RETURN_WINDOW)
+    return 0.46 + t * 0.34
+  }
+  const t = (minutes - SUNLIGHT) / (PERIOD - SUNLIGHT)
+  return 0.8 - t * 0.34
+}
+
+function afterEclipseFill(mode: Mode, progress: number) {
+  const held = orbitFill(PERIOD)
+  if (mode === 'with') return held
+  return held - progress * 0.22
 }
 
 function drawCraft(ctx: CanvasRenderingContext2D, scale: number, lit: boolean) {
@@ -139,20 +156,154 @@ function drawCraft(ctx: CanvasRenderingContext2D, scale: number, lit: boolean) {
   ctx.restore()
 }
 
+function drawOrbit(
+  canvas: HTMLCanvasElement,
+  wrap: HTMLElement,
+  earth: HTMLImageElement | null,
+  minutes: number,
+) {
+  const rect = wrap.getBoundingClientRect()
+  const width = Math.max(240, Math.floor(rect.width))
+  const height = Math.max(220, Math.floor(Math.min(width * 0.82, 380)))
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  canvas.width = width * dpr
+  canvas.height = height * dpr
+  canvas.style.width = `${width}px`
+  canvas.style.height = `${height}px`
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.fillStyle = '#070a0d'
+  ctx.fillRect(0, 0, width, height)
+
+  const starCount = 28
+  let seed = 19
+  const nextStar = () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+  for (let i = 0; i < starCount; i += 1) {
+    ctx.fillStyle = `rgba(220, 230, 238, ${0.22 + nextStar() * 0.2})`
+    ctx.beginPath()
+    ctx.arc(nextStar() * width, nextStar() * height, 0.6 + nextStar() * 0.35, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  const cx = width * 0.5
+  const cy = height * 0.52
+  const radius = Math.min(width, height) * (width < 420 ? 0.2 : 0.23)
+  const rx = radius * 1.78
+  const ry = radius * 1.78
+
+  const sunGlow = ctx.createRadialGradient(cx - rx * 0.92, cy, 8, cx - rx * 0.92, cy, radius * 2.2)
+  sunGlow.addColorStop(0, 'rgba(214, 176, 96, 0.22)')
+  sunGlow.addColorStop(1, 'rgba(214, 176, 96, 0)')
+  ctx.fillStyle = sunGlow
+  ctx.fillRect(0, 0, width, height)
+
+  const sunSpan = (SUNLIGHT / PERIOD) * Math.PI * 2
+  const sunStart = Math.PI - sunSpan / 2
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart, sunStart + sunSpan)
+  ctx.strokeStyle = 'rgba(214, 176, 96, 0.72)'
+  ctx.lineWidth = 1.4
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart + sunSpan, sunStart + Math.PI * 2)
+  ctx.strokeStyle = 'rgba(110, 158, 196, 0.78)'
+  ctx.lineWidth = 1.4
+  ctx.stroke()
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+  ctx.clip()
+  if (earth) {
+    ctx.drawImage(earth, cx - radius, cy - radius, radius * 2, radius * 2)
+  } else {
+    ctx.fillStyle = '#1b4f78'
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+  }
+  const shade = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy)
+  shade.addColorStop(0, 'rgba(255, 220, 150, 0.08)')
+  shade.addColorStop(0.38, 'rgba(7, 10, 13, 0)')
+  shade.addColorStop(0.5, 'rgba(4, 8, 16, 0.28)')
+  shade.addColorStop(0.62, 'rgba(3, 6, 12, 0.72)')
+  shade.addColorStop(1, 'rgba(2, 4, 10, 0.9)')
+  ctx.fillStyle = shade
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+  ctx.restore()
+
+  ctx.beginPath()
+  ctx.arc(cx, cy, radius + 2.2, -Math.PI * 0.55, Math.PI * 0.55)
+  ctx.strokeStyle = 'rgba(167, 221, 244, 0.42)'
+  ctx.lineWidth = 1.8
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(cx, cy, radius + 2.2, Math.PI * 0.45, Math.PI * 1.55)
+  ctx.strokeStyle = 'rgba(70, 110, 150, 0.32)'
+  ctx.lineWidth = 1.6
+  ctx.stroke()
+
+  const satMinutes = Math.min(minutes, PERIOD - 0.001)
+  const phase = phaseOf(satMinutes)
+  const sat = satellitePoint(satMinutes, cx, cy, rx, ry)
+  const lit = phase !== 'eclipse'
+  ctx.save()
+  ctx.translate(sat.x, sat.y)
+  ctx.beginPath()
+  ctx.arc(0, 0, width < 420 ? 13 : 16, 0, Math.PI * 2)
+  ctx.fillStyle = lit ? 'rgba(214, 176, 96, 0.14)' : 'rgba(110, 158, 196, 0.18)'
+  ctx.fill()
+  ctx.rotate(Math.sin(sat.angle) * 0.18)
+  drawCraft(ctx, width < 420 ? 1.05 : 1.25, lit)
+  ctx.restore()
+}
+
+function BatteryMeter({
+  label,
+  fill,
+  tone,
+}: {
+  label: string | null
+  fill: number
+  tone: 'fall' | 'hold' | 'neutral'
+}) {
+  return (
+    <div className="battery-meter">
+      {label ? <span className="battery-label">{label}</span> : null}
+      <div className="battery-shell" aria-hidden="true">
+        <i className={tone} style={{ width: `${Math.max(8, Math.min(100, fill * 100))}%` }} />
+      </div>
+    </div>
+  )
+}
+
 export function OrbitSim() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
-  const canvasWrapRef = useRef<HTMLDivElement>(null)
+  const withoutCanvasRef = useRef<HTMLCanvasElement>(null)
+  const withCanvasRef = useRef<HTMLCanvasElement>(null)
+  const withoutWrapRef = useRef<HTMLDivElement>(null)
+  const withWrapRef = useRef<HTMLDivElement>(null)
   const earthRef = useRef<HTMLImageElement | null>(null)
   const [earthReady, setEarthReady] = useState(false)
   const [minutes, setMinutes] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [mode, setMode] = useState<Mode>('without')
+  const [endProgress, setEndProgress] = useState(0)
   const visible = useIsVisible(wrapRef)
   const pageVisible = usePageVisible()
-  const phase = phaseOf(minutes)
-  const copy = copyFor(mode, phase)
+  const reduced = usePrefersReducedMotion()
   const shown = Math.min(PERIOD, minutes)
+  const atEnd = shown >= PERIOD
+  const phase = phaseOf(atEnd ? PERIOD - 0.001 : shown)
+  const afterEclipse = atEnd
+  const withoutCopy = atEnd
+    ? { status: 'Battery falling', body: 'Discharge continues after eclipse.' }
+    : copyFor('without', phase)
+  const withCopy = atEnd
+    ? { status: 'Battery holds', body: 'The battery stays in a held range.' }
+    : copyFor('with', phase)
+  const beat = !atEnd ? 0 : reduced ? 1 : endProgress
 
   useEffect(() => {
     const image = new Image()
@@ -172,7 +323,11 @@ export function OrbitSim() {
       last = now
       setMinutes((value) => {
         const next = value + delta * (PERIOD / 28)
-        return next >= PERIOD ? next - PERIOD : next
+        if (next >= PERIOD) {
+          setPlaying(false)
+          return PERIOD
+        }
+        return next
       })
       frame = requestAnimationFrame(step)
     }
@@ -181,152 +336,110 @@ export function OrbitSim() {
   }, [playing, visible, pageVisible])
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    const wrap = canvasWrapRef.current
-    if (!canvas || !wrap) return
+    if (!atEnd || reduced) return
+    let frame = 0
+    const start = performance.now()
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / END_BEAT_MS)
+      setEndProgress(progress)
+      if (progress < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [atEnd, reduced])
+
+  useEffect(() => {
+    const withoutCanvas = withoutCanvasRef.current
+    const withCanvas = withCanvasRef.current
+    const withoutWrap = withoutWrapRef.current
+    const withWrap = withWrapRef.current
+    if (!withoutCanvas || !withCanvas || !withoutWrap || !withWrap) return
 
     const draw = () => {
-      const rect = wrap.getBoundingClientRect()
-      const width = Math.max(280, Math.floor(rect.width))
-      const height = Math.max(240, Math.floor(Math.min(width * 0.78, 460)))
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = width * dpr
-      canvas.height = height * dpr
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = '#070a0d'
-      ctx.fillRect(0, 0, width, height)
-
-      const starCount = 36
-      let seed = 19
-      const nextStar = () => {
-        seed = (seed * 16807) % 2147483647
-        return (seed - 1) / 2147483646
-      }
-      for (let i = 0; i < starCount; i += 1) {
-        ctx.fillStyle = `rgba(220, 230, 238, ${0.22 + nextStar() * 0.2})`
-        ctx.beginPath()
-        ctx.arc(nextStar() * width, nextStar() * height, 0.6 + nextStar() * 0.35, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      const cx = width * 0.5
-      const cy = height * 0.52
-      const radius = Math.min(width, height) * (width < 520 ? 0.2 : 0.23)
-      const rx = radius * 1.78
-      const ry = radius * 1.78
-
-      const sunGlow = ctx.createRadialGradient(cx - rx * 0.92, cy, 8, cx - rx * 0.92, cy, radius * 2.2)
-      sunGlow.addColorStop(0, 'rgba(214, 176, 96, 0.22)')
-      sunGlow.addColorStop(1, 'rgba(214, 176, 96, 0)')
-      ctx.fillStyle = sunGlow
-      ctx.fillRect(0, 0, width, height)
-
-      const sunSpan = (SUNLIGHT / PERIOD) * Math.PI * 2
-      const sunStart = Math.PI - sunSpan / 2
-      ctx.beginPath()
-      ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart, sunStart + sunSpan)
-      ctx.strokeStyle = 'rgba(214, 176, 96, 0.72)'
-      ctx.lineWidth = 1.4
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.ellipse(cx, cy, rx, ry * 0.72, 0, sunStart + sunSpan, sunStart + Math.PI * 2)
-      ctx.strokeStyle = 'rgba(110, 158, 196, 0.78)'
-      ctx.lineWidth = 1.4
-      ctx.stroke()
-
       const earth = earthRef.current
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-      ctx.clip()
-      if (earth) {
-        ctx.drawImage(earth, cx - radius, cy - radius, radius * 2, radius * 2)
-      } else {
-        ctx.fillStyle = '#1b4f78'
-        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
-      }
-      const shade = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy)
-      shade.addColorStop(0, 'rgba(255, 220, 150, 0.08)')
-      shade.addColorStop(0.38, 'rgba(7, 10, 13, 0)')
-      shade.addColorStop(0.5, 'rgba(4, 8, 16, 0.28)')
-      shade.addColorStop(0.62, 'rgba(3, 6, 12, 0.72)')
-      shade.addColorStop(1, 'rgba(2, 4, 10, 0.9)')
-      ctx.fillStyle = shade
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
-      ctx.restore()
-
-      ctx.beginPath()
-      ctx.arc(cx, cy, radius + 2.2, -Math.PI * 0.55, Math.PI * 0.55)
-      ctx.strokeStyle = 'rgba(167, 221, 244, 0.42)'
-      ctx.lineWidth = 1.8
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.arc(cx, cy, radius + 2.2, Math.PI * 0.45, Math.PI * 1.55)
-      ctx.strokeStyle = 'rgba(70, 110, 150, 0.32)'
-      ctx.lineWidth = 1.6
-      ctx.stroke()
-
-      const sat = satellitePoint(minutes, cx, cy, rx, ry)
-      const lit = phase !== 'eclipse'
-      ctx.save()
-      ctx.translate(sat.x, sat.y)
-      ctx.beginPath()
-      ctx.arc(0, 0, width < 520 ? 14 : 17, 0, Math.PI * 2)
-      ctx.fillStyle = lit ? 'rgba(214, 176, 96, 0.14)' : 'rgba(110, 158, 196, 0.18)'
-      ctx.fill()
-      ctx.rotate(Math.sin(sat.angle) * 0.18)
-      drawCraft(ctx, width < 520 ? 1.15 : 1.4, lit)
-      ctx.restore()
-
-      ctx.fillStyle = '#a7ddf4'
-      ctx.font = '11px "Roboto Mono", monospace'
-      const label = copy.status
-      const labelWidth = ctx.measureText(label).width
-      const labelX = sat.x > width - labelWidth - 16 ? sat.x - labelWidth - 10 : sat.x + 16
-      const labelY = sat.y < 22 ? sat.y + 24 : sat.y - 12
-      ctx.fillText(label, Math.max(6, Math.min(width - labelWidth - 6, labelX)), labelY)
+      drawOrbit(withoutCanvas, withoutWrap, earth, shown)
+      drawOrbit(withCanvas, withWrap, earth, shown)
     }
 
     draw()
     const observer = new ResizeObserver(draw)
-    observer.observe(wrap)
+    observer.observe(withoutWrap)
+    observer.observe(withWrap)
     return () => observer.disconnect()
-  }, [earthReady, minutes, phase, copy.status])
+  }, [earthReady, shown])
+
+  const withoutFill = atEnd ? afterEclipseFill('without', beat) : orbitFill(shown)
+  const withFill = atEnd ? afterEclipseFill('with', beat) : orbitFill(shown)
+  const withoutBatteryLabel = afterEclipse ? 'Battery falling' : null
+  const withBatteryLabel = afterEclipse ? 'Battery holds' : null
+  const showResult = atEnd && (reduced || endProgress >= 1)
 
   return (
     <div className="orbit-sim" ref={wrapRef}>
-      <div className="orbit-layout">
-        <div className="orbit-visual-col" ref={canvasWrapRef}>
-          <canvas
-            ref={canvasRef}
-            className="orbit-canvas"
-            aria-label="Simulated CubeSat moving between sunlight and eclipse around Earth"
-          />
-        </div>
-        <div className="orbit-copy">
-          <h3>OrbiCore in Orbit</h3>
-          <p className="sim-caption">Illustrative simulation</p>
-          <div className="mode-toggle" role="group" aria-label="Controller comparison">
-            <button type="button" aria-pressed={mode === 'without'} onClick={() => setMode('without')}>
-              Without OrbiCore
-            </button>
-            <button type="button" aria-pressed={mode === 'with'} onClick={() => setMode('with')}>
-              With OrbiCore
-            </button>
-          </div>
-          <p className="mono orbit-phase">{phaseLabel(phase)}</p>
-          <p className="orbit-status">{copy.status}</p>
-          <p className="orbit-explain">{copy.body}</p>
-          <p className="orbit-stat mono">≈5,500 orbits per year</p>
-        </div>
+      <div className="orbit-heading">
+        <h3>OptiCore in Orbit</h3>
+        <p className="sim-caption">Illustrative simulation</p>
+        <p className="mono orbit-phase">{atEnd ? 'After eclipse' : phaseLabel(phase)}</p>
       </div>
 
+      <div className="orbit-compare">
+        <article className="orbit-panel">
+          <h4>Uncontrolled</h4>
+          <div className="orbit-visual-col" ref={withoutWrapRef}>
+            <canvas
+              ref={withoutCanvasRef}
+              className="orbit-canvas"
+              aria-label="Uncontrolled satellite moving between sunlight and eclipse around Earth"
+            />
+          </div>
+          <p className="orbit-status">{withoutCopy.status}</p>
+          <p className="orbit-explain">{withoutCopy.body}</p>
+          <BatteryMeter
+            label={withoutBatteryLabel}
+            fill={withoutFill}
+            tone={afterEclipse ? 'fall' : 'neutral'}
+          />
+        </article>
+        <article className="orbit-panel">
+          <h4>OptiCore</h4>
+          <div className="orbit-visual-col" ref={withWrapRef}>
+            <canvas
+              ref={withCanvasRef}
+              className="orbit-canvas"
+              aria-label="OptiCore satellite moving between sunlight and eclipse around Earth"
+            />
+          </div>
+          <p className="orbit-status">{withCopy.status}</p>
+          <p className="orbit-explain">{withCopy.body}</p>
+          <BatteryMeter
+            label={withBatteryLabel}
+            fill={withFill}
+            tone={afterEclipse ? 'hold' : 'neutral'}
+          />
+        </article>
+      </div>
+
+      <p className="orbit-stat mono">≈5,500 orbits per year</p>
+      {showResult ? (
+        <p className="orbit-result">
+          Without control, discharge continues. With OptiCore, the battery stays in a held range.
+        </p>
+      ) : null}
+
       <div className="orbit-timeline-bar">
-        <button type="button" onClick={() => setPlaying((value) => !value)} aria-pressed={playing}>
+        <button
+          type="button"
+          onClick={() => {
+            if (atEnd) {
+              setEndProgress(0)
+              setMinutes(0)
+              setPlaying(true)
+              return
+            }
+            setPlaying((value) => !value)
+          }}
+          aria-pressed={playing}
+        >
           {playing ? 'Pause' : 'Play'}
         </button>
         <label className="time-scrub">
@@ -340,6 +453,7 @@ export function OrbitSim() {
             aria-label="Orbital time in minutes"
             onChange={(event) => {
               setPlaying(false)
+              setEndProgress(0)
               setMinutes(Number(event.target.value))
             }}
           />
@@ -353,6 +467,7 @@ export function OrbitSim() {
           type="button"
           onClick={() => {
             setPlaying(false)
+            setEndProgress(0)
             setMinutes(0)
           }}
         >
