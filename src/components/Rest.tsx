@@ -351,6 +351,9 @@ export function Footer() {
                 Goddard Space Flight Center photograph supplied by the team.
               </p>
               <p>
+                Prototype enclosure photographs and the relay terminal wiring photograph were supplied by the team.
+              </p>
+              <p>
                 United Nations Sustainable Development Goal icons are used without implying endorsement.
               </p>
               <p>

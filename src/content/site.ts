@@ -2,7 +2,19 @@ export const site = {
   productName: 'OptiCore',
   teamName: 'OptiCell Aeronautics',
   logoUrl: '/media/brand/logo-wordmark.png',
-  heroPrototypeImage: null as string | null,
+  heroPrototypeImage: '/media/prototype/enclosure-front.webp' as string | null,
+  heroPrototypeViews: [
+    {
+      file: '/media/prototype/enclosure-front.webp',
+      alt: 'White printed enclosure, front view.',
+      caption: 'Front view',
+    },
+    {
+      file: '/media/prototype/enclosure-side.webp',
+      alt: 'White printed enclosure, side view with vent slots.',
+      caption: 'Side view with vent slots',
+    },
+  ],
   demoYouTubeUrl: null as string | null,
   testResults: null,
   headline: 'Longer life in orbit.',
@@ -290,6 +302,7 @@ export const galleryPhotos = [
   { id: 'g06', file: '/media/gallery/06-mosfet-board-closeup.webp', caption: 'MOSFET board close-up', kind: 'build' as const },
   { id: 'g07', file: '/media/gallery/07-relay-and-connector-assembly.webp', caption: 'Relay and connector assembly', kind: 'build' as const },
   { id: 'g08', file: '/media/gallery/08-lever-connector-closeup.webp', caption: 'Lever connector close-up', kind: 'build' as const },
+  { id: 'g09', file: '/media/gallery/09-relay-terminal-wiring.webp', caption: 'Relay terminal wiring', kind: 'build' as const },
 ]
 
 export const galleryCad = cadViews.map((view) => ({
@@ -326,9 +339,9 @@ export const timeline = [
   },
   {
     step: 'Prototype',
-    image: null,
-    caption: 'Photograph pending',
-    note: 'Final physical prototype photograph pending.',
+    image: '/media/prototype/enclosure-front.webp',
+    caption: 'White printed enclosure',
+    note: 'Photograph of the printed enclosure, front view.',
   },
 ]
 
