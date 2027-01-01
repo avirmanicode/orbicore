@@ -24,7 +24,7 @@ npm run lint
 Edit `src/content/site.ts`.
 
 - `logoUrl`: official logo. The site currently uses the OptiCore wordmark.
-- `heroPrototypeViews`: printed enclosure photographs for the hero. Do not use a CAD render here.
+- `heroCadImage`: CAD render shown in the hero. Currently the closed three-quarter view.
 - Story chapters 4 and 5: fill `body` and `image` when the final copy and photographs are supplied.
 - Chapter 2 image: add the exact Transporter-17 launch photograph. Do not substitute another launch.
 - Timeline Prototype photograph: set `image` on that step. It currently uses the front enclosure view.

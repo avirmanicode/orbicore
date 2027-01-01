@@ -2,19 +2,7 @@ export const site = {
   productName: 'OptiCore',
   teamName: 'OptiCell Aeronautics',
   logoUrl: '/media/brand/logo-wordmark.png',
-  heroPrototypeImage: '/media/prototype/enclosure-front.webp' as string | null,
-  heroPrototypeViews: [
-    {
-      file: '/media/prototype/enclosure-front.webp',
-      alt: 'White printed enclosure, front view.',
-      caption: 'Front view',
-    },
-    {
-      file: '/media/prototype/enclosure-side.webp',
-      alt: 'White printed enclosure, side view with vent slots.',
-      caption: 'Side view with vent slots',
-    },
-  ],
+  heroCadImage: '/media/cad/01-closed-three-quarter.webp' as string | null,
   demoYouTubeUrl: null as string | null,
   testResults: null,
   headline: 'Longer life in orbit.',
